@@ -1,0 +1,79 @@
+<!doctype html><meta charset="utf-8"><canvas width="640" height="360"></canvas>
+<script>
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),pi=Math.PI,tau=2*pi,{sin,cos}=Math
+const C='#382326',white='#fff6df',names=['Brownie','Milo','Kopi','Luna','Teddy','Pepper']
+function el(x,y,a,b,col,r=0){c.fillStyle=col;c.beginPath();c.ellipse(x,y,a,b,r,0,tau);c.fill()}
+function line(s,col,w){c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.stroke(new Path2D(s))}
+function path(s,col){c.fillStyle=col;c.fill(new Path2D(s))}
+function box(x,y,w,h,r,col){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=col;c.fill()}
+function local(x,y,r,fn){c.save();c.translate(x,y);c.rotate(r);fn();c.restore()}
+function spark(x,y,size,col){local(x,y,0,()=>{c.scale(size,size);path('M0 -1 Q.09 -.12 .82 0 Q.09 .12 0 1 Q-.09 .12 -.82 0 Q-.09 -.12 0 -1',col)})}
+const sat=x=>Math.max(0,Math.min(1,x)),smooth=x=>sat(x)**2*(3-2*sat(x)),pulse=(t,a,b,d)=>smooth((t-a)/d)*smooth((b-t)/d)
+function frame(i,toy,t){
+const cat=i%2===1, [fur,ear,patch,bib]=[
+ ['#da8845','#91502b','#ac5a2e',white],['#f29b45','#df7332','#b95526',white],
+ ['#303439','#20242b','#141b22','#c89365'],['#bca58c','#91745e','#665045','#fff2d6'],
+ ['#fff2d8','#c4864b','#d49651','#fff8e7'],['#2c3037','#23252c','#202126',white]][i]
+let g=c.createLinearGradient(0,0,0,310);g.addColorStop(0,'#9ddfcf');g.addColorStop(1,'#ffffda');c.fillStyle=g;c.fillRect(0,0,640,360)
+el(520,80,51,51,'#fff5bf')
+for(let x of [-10,146,440]){local(x+4*t,87+sin(x)*29,0,()=>{for(let j=-1;j<2;j++)el(30*j,0,34,j?12:26,'#fffcec')})}
+for(let j=0;j<3;j++)for(let k=0;k<10;k++)el(k*83,241+18*j+sin(k+j)*24,81,76,['#95c99f','#6fbc94','#45987a'][j])
+el(320,390,650,150,'#b0d993');el(327,313,230,38,'#82bc83');el(311,306,170,24,'#579c71')
+for(let x of [27,79,125,512,591,620])local(x,264+53*Math.abs(sin(x)),sin(t*3+x)*.11,()=>{line('M0 0 Q-3 -15 0 -34','#397e58',4);el(6,-11,10,4,'#397e58',-.56);for(let k=0;k<5;k++)el(8*sin(k*tau/5),-36+8*cos(k*tau/5),5,6,white);el(0,-36,5,5,'#ffb232')})
+box(18,17,130,34,17,'#144837');c.fillStyle=white;c.font='bold 18px sans-serif';c.textAlign='center';c.fillText(names[i],83,40)
+let catchT=toy?2.12:1.66,joy=smooth((t-catchT)/.24),bob=sin(t*4.6+i)*2.4,lean=pulse(t,.5,catchT+.52,.5),hop=(toy?18:27)*pulse(t,catchT-.25,catchT+.28,.24),chew=toy?0:pulse(t,1.87,2.96,.15)*sin(20*t),lick=!toy?pulse(t,3.06,3.59,.24):0
+let X=299+lean*23,Y=135+bob-hop+chew*4+joy*4*sin(7*t)
+let wag=sin(t*(joy?13:7)+i)
+line('M248 274 Q151 309 '+(139+23*wag)+' '+(203+40*wag),ear,cat?22:31)
+el(139+23*wag,203+40*wag,cat?12:17,cat?14:17,cat?patch:bib)
+el(298,243-hop*.33,77,69,fur);el(300,236-hop*.43,49,61,bib)
+for(let k of [-1,1]){
+ let reach=k==1&&toy?pulse(t,1.62,2.53,.34):0
+ let px=300+52*k+reach*52,py=296-reach*38-hop*.61
+ line('M'+(300+40*k)+' '+(226-hop*.5)+' L'+px+' '+(py-6),fur,38)
+ el(px,py,29,18,bib);for(let m of [-1,1])line('M'+(px+8*m)+' '+(py+7)+' l0 6','#9f705559',3)}
+el(300,201-hop*.5,68,21,'#126453');el(305,224-hop*.6,13,14,'#f4a624');el(305,221-hop*.6,11,11,'#ffdc6e')
+let tilt=-.19*pulse(t,.04,1.42,.49)+.15*pulse(t,3.5,4.94,.52)
+local(X,Y,tilt,()=>{
+for(let k of [-1,1])local(k*62,-49,k*(.09+.08*sin(9*t)*joy),()=>{
+ c.scale(k,1)
+ if(cat){path('M-45 -2 Q23 -68 28 -45 L40 34Z',ear);path('M-18 -3 L20 -34 L29 21Z','#ef9583')}
+ else {path('M-42 18 Q-4 -43 36 -9 C63 10 58 95 29 106 Q5 113 -6 50Z',ear);if(i===4)path('M-19 8 Q7 -33 41 -1 L29 34Z',patch)}
+})
+el(0,0,cat?99:90,80,fur)
+if(i===4)for(let k=0;k<17;k++)el(81*sin(tau*k/17),68*cos(tau*k/17),16,17,fur)
+if(i===0||i===5||i===4)path('M-13 -77 Q-7 -87 9 -77 Q6 -10 42 28 L35 58 L-33 58 L-43 20 Q-6 1 -13 -77',bib)
+if(i===1||i===3)for(let k of [-1,0,1]){el(k*24,-62,6,16,patch,-k*.26);if(k)for(let q of [0,1])el(k*81,18+q*13,11,3,patch,.15*k)}
+if(i===4)el(-38,-5,35,34,patch)
+for(let k of [-1,1]){
+ let x=k*40
+ if(i===2)el(x,-30,14,6,bib,k*.2)
+ let closed=(t>.39&&t<.51)||(t>catchT&&t<catchT+.35)||(!toy&&t>2&&t<2.77)||(t>3.8&&t<4.34)
+ if(closed)line('M'+(x-12)+' 1 q12 -15 24 0',i===2||i===5?white:C,5)
+ else{el(x,-3,17,20,white);let look=lean*4;el(x+look,-2+lean*3,14,17,cat?'#86752c':'#734123');el(x+look,-2+lean*3,11,15,'#261e1e');el(x+look-5,-9+lean*3,4.6,5,'#ffffff');el(x+look+4,4+lean*3,2,2,'#fff')}
+ el(k*63,24,12,6,'#ff98878c')
+ if(cat)for(let m of [-1,1])line('M'+k*47+' '+(33+m*5)+' l'+k*60+' '+(m*9),'#593a32',2)
+}
+let mouth=(!toy&&t>1.25&&t<1.93)?20:chew?Math.max(2,5+4*chew):10+joy*5
+el(0,45,20,mouth,C)
+if(!chew&&t>catchT+.3)el(0,53-15*lick,11,11+11*lick,'#fc8d94')
+for(let k of [-1,1])el(k*15,30,23,18,bib)
+path('M-15 21 Q-18 11 0 12 Q18 11 15 21 Q0 41 -15 21',cat?'#ad5551':'#352927')
+if(lick)el(0,43-14*lick,10,12*lick,'#f48188')
+})
+if(toy){
+ let pts=[[.2,688,105],[1,514,274],[1.59,452,274],[1.94,455,274],[2.12,446,265],[2.97,558,274],[3.53,513,274],[3.93,483,274],[4.25,465,274],[5,433,274]]
+ let j=pts.findIndex(a=>a[0]>=t);if(j>0){let [u,x,y]=pts[j-1],[v,w,h]=pts[j],f=(t-u)/(v-u),a=x+(w-x)*f,b=y+(h-y)*f-4*f*(1-f)*[0,16,85,29,6,127,56,19,7,0][j]
+ el(a,308,31-(274-b)/14,7,'#315f4844');local(a,b,t*5,()=>{el(0,0,33,33,'#e95e36');el(-3,-4,29,28,'#fa7c43');line('M-30 -4 Q0 -22 30 1','#ffedaa',6);line('M-24 18 Q3 2 24 18','#ffedaa',5);el(-14,-20,8,4,'#fff9e3')})}
+}else{
+ let f=sat((t-.42)/1.32),scale=1-smooth((t-1.57)/.24)
+ if(scale>0)local(706-384*f,184+(Y+45-184)*f-17*4*f*(1-f),-4+4*f,()=>{
+ c.scale(scale,scale);box(-26,-13,52,26,10,'#b06127');for(let x of [-23,23])for(let y of [-9,9])el(x,y,11,12,'#dc8736');box(-26,-11,52,19,8,'#ec9c43');for(let x of [-10,0,10])el(x,0,2.2,2.2,'#934722')})
+ for(let k=0;k<8;k++){let u=(t-1.7)*2;if(u>0&&u<1)el(323+(k-3)*u*21,154-u*(k%3+1)*38+145*u*u,4*(1-u),5*(1-u),'#b86b26')}
+}
+for(let k=0;k<7;k++){let u=sat((t-catchT-k*.18)/1.26);spark([155,444,209,498,144,408,183][k],168-k%3*27-u*72,Math.max(0,17*sin(pi*u)),k%2?'#fcb52e':'#ffffff')}
+if(t>3.36){let f=easeOut((t-3.36)/.55);local(449,130-32*f+4*sin(t*5),.13,()=>{c.scale(f,f);path('M0 22 C-60 -13 -18 -44 0 -18 C21 -47 55 -9 0 22','#ec6858');el(-13,-16,5,3,'#ffb8a4',-.6)})}
+return canvas.toDataURL('image/jpeg',.965).split(',')[1]
+}
+function easeOut(x){return 1-(1-sat(x))**3}
+</script>

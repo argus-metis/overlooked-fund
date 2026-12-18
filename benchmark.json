@@ -1,0 +1,1152 @@
+{
+  "meta": {
+    "script": "audit.py (standalone adaptation of original evaluation)",
+    "model": "compact browser lite HistGradientBoosting (AdoptionSpeed==4), same features/folds as Radar_Lite_Rebuild.ipynb",
+    "train_csv": "train.csv",
+    "train_csv_sha256": "589f0edc5cac690b64e123528025f7a5a571ffa096f620260187917b1c7c6e2b",
+    "rows": 14993,
+    "unique_rescuers": 5595,
+    "seed": 42,
+    "n_splits": 5,
+    "fold_rescuer_overlap": 0,
+    "slots": [
+      50,
+      100,
+      300
+    ],
+    "base_rate_long_stay": 0.2799306342960048,
+    "positive_count_long_stay": 4197,
+    "structured_baseline": {
+      "model": "LogisticRegression (lbfgs, C=1, max_iter=2000, random_state=42) inside sklearn Pipeline",
+      "categorical_onehot": [
+        "Type",
+        "Breed1",
+        "Gender",
+        "MaturitySize",
+        "FurLength",
+        "Vaccinated",
+        "Dewormed",
+        "Sterilized",
+        "Health",
+        "State"
+      ],
+      "numeric_standardized": [
+        "Age",
+        "Breed2",
+        "Color1",
+        "Color2",
+        "Color3",
+        "Quantity",
+        "Fee",
+        "VideoAmt",
+        "PhotoAmt"
+      ],
+      "imputation": "most_frequent categoricals, median numeric",
+      "text_used": false,
+      "frequency_maps_used": false,
+      "same_grouped_folds": true
+    },
+    "age_only_rule": "Age descending, missing Age filled with DEFAULTS.Age; ties by original CSV row order",
+    "primary_endpoint": {
+      "method": "compact_calibrated",
+      "slots": 300,
+      "rationale": "prespecified compact browser model score, matching deployed docs/overlooked_fund/model.json; blend/raw baselines are labelled comparisons, not selected after inspection"
+    },
+    "blend_policy": {
+      "method": "compact_four_attribute_blend",
+      "lambda": 0.5,
+      "group_columns": [
+        "age_band",
+        "species",
+        "health_label",
+        "breed_tier"
+      ],
+      "uses_outcomes": false,
+      "same_as": "notebooks/radar_lite_rebuild.ipynb combined_fairness_guard_selection(lam=0.5)",
+      "note": "Illustrative fairness-adjusted policy, distinct from the primary compact calibrated endpoint and the six-pet demo illustration."
+    },
+    "bootstrap_n": 500,
+    "elapsed_seconds": 20.83,
+    "notes": [
+      "Compact top-300 result is computed here from the compact model OOF predictions.",
+      "Uniform random intervals report random-draw variation (hypergeometric). Rescuer-cluster bootstrap intervals report uncertainty across rescuers for fixed OOF scores and do not include retraining variance; resample ties use original CSV row order as secondary key.",
+      "OOF calibration uses LOFO isotonic sharing upstream training data; see calibration.notes.",
+      "CJK-script slice (heuristic, n=143) remains underpredicted; language is not ethnicity and no automatic correction is applied."
+    ]
+  },
+  "slot_results": {
+    "50": {
+      "random_uniform": {
+        "selected_n": 50,
+        "expected_long_stay_selected": 13.99653171480024,
+        "expected_precision": 0.2799306342960048,
+        "expected_recall": 0.0033348896151537384,
+        "draw_mean_long_stay_selected": 14.0481,
+        "draw_95pct_interval_long_stay": [
+          8,
+          20
+        ],
+        "draw_95pct_interval_precision": [
+          0.16,
+          0.4
+        ],
+        "draw_95pct_interval_recall": [
+          0.0019061234214915416,
+          0.004765308553728854
+        ],
+        "n_draws": 10000,
+        "seed": 42,
+        "tie_rule": "not applicable: uniform sample without replacement",
+        "variation_type": "random-draw variation only (closed-form hypergeometric)"
+      },
+      "compact_calibrated": {
+        "selected_n": 50,
+        "long_stay_selected": 34,
+        "precision": 0.68,
+        "recall": 0.008101024541339052,
+        "cutoff_score": 0.7857142857142857,
+        "rows_tied_at_cutoff": 25,
+        "selected_at_cutoff_tie": 12,
+        "unselected_at_cutoff_tie": 13,
+        "tied_block_long_stay": 20,
+        "tie_sensitivity_long_stay_range": [
+          32,
+          37
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.6893599999999999,
+            "ci95_low": 0.56,
+            "ci95_high": 0.82,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.008212401240287635,
+            "ci95_low": 0.006487502622820571,
+            "ci95_high": 0.009997619614377529,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "compact_raw": {
+        "selected_n": 50,
+        "long_stay_selected": 39,
+        "precision": 0.78,
+        "recall": 0.009292351679771264,
+        "cutoff_score": 0.8640992957176042,
+        "rows_tied_at_cutoff": 1,
+        "selected_at_cutoff_tie": 1,
+        "unselected_at_cutoff_tie": 0,
+        "tied_block_long_stay": 0,
+        "tie_sensitivity_long_stay_range": [
+          39,
+          39
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.7836799999999999,
+            "ci95_low": 0.6495000000000001,
+            "ci95_high": 0.9,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.009336365203974427,
+            "ci95_low": 0.007842967869521765,
+            "ci95_high": 0.010955253959817982,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "compact_four_attribute_blend": {
+        "selected_n": 50,
+        "long_stay_selected": 35,
+        "precision": 0.7,
+        "recall": 0.008339289969025495,
+        "cutoff_score": 0.9961833781302838,
+        "rows_tied_at_cutoff": 3,
+        "selected_at_cutoff_tie": 1,
+        "unselected_at_cutoff_tie": 2,
+        "tied_block_long_stay": 3,
+        "tie_sensitivity_long_stay_range": [
+          35,
+          35
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "reassigned_from_compact_calibrated": 6,
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.68456,
+            "ci95_low": 0.54,
+            "ci95_high": 0.82,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.00815556489850966,
+            "ci95_low": 0.006405678007243754,
+            "ci95_high": 0.009983459492737006,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "structured_logistic": {
+        "selected_n": 50,
+        "long_stay_selected": 28,
+        "precision": 0.56,
+        "recall": 0.006671431975220395,
+        "cutoff_score": 0.8219650159091733,
+        "rows_tied_at_cutoff": 1,
+        "selected_at_cutoff_tie": 1,
+        "unselected_at_cutoff_tie": 0,
+        "tied_block_long_stay": 0,
+        "tie_sensitivity_long_stay_range": [
+          28,
+          28
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.5565599999999999,
+            "ci95_low": 0.4,
+            "ci95_high": 0.72,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.006627189163270974,
+            "ci95_low": 0.004642714188871384,
+            "ci95_high": 0.008800200142787692,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "age_only": {
+        "selected_n": 50,
+        "long_stay_selected": 22,
+        "precision": 0.44,
+        "recall": 0.005241839409101739,
+        "cutoff_score": 120.0,
+        "rows_tied_at_cutoff": 33,
+        "selected_at_cutoff_tie": 24,
+        "unselected_at_cutoff_tie": 9,
+        "tied_block_long_stay": 15,
+        "tie_sensitivity_long_stay_range": [
+          18,
+          27
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.44715999999999995,
+            "ci95_low": 0.3,
+            "ci95_high": 0.62,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.00532885507621171,
+            "ci95_low": 0.0034090141340938295,
+            "ci95_high": 0.007406711015557133,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "all_methods_selected_same_n": true,
+      "note": "Every deterministic method selects exactly k profiles; exact score ties at the cutoff are broken by original CSV row order and reported per method. tie_sensitivity_long_stay_range gives the minimum/maximum long-stay count if a different subset of the tied cutoff block were chosen.",
+      "paired_difference_vs_compact": {
+        "compact_raw": {
+          "precision_diff_mean": -0.09432,
+          "precision_diff_ci95": [
+            -0.20000000000000007,
+            0.019999999999999966
+          ],
+          "recall_diff_mean": -0.0011239639636867924,
+          "recall_diff_ci95": [
+            -0.0024535596395885233,
+            0.00024028499966178402
+          ]
+        },
+        "compact_four_attribute_blend": {
+          "precision_diff_mean": 0.004799999999999999,
+          "precision_diff_ci95": [
+            -0.05049999999999996,
+            0.06000000000000005
+          ],
+          "recall_diff_mean": 5.683634177797628e-05,
+          "recall_diff_ci95": [
+            -0.0005880226256157315,
+            0.0007204383777338097
+          ]
+        },
+        "structured_logistic": {
+          "precision_diff_mean": 0.1328,
+          "precision_diff_ci95": [
+            -0.0905,
+            0.34
+          ],
+          "recall_diff_mean": 0.001585212077016662,
+          "recall_diff_ci95": [
+            -0.0010605573171633459,
+            0.004062733509951769
+          ]
+        },
+        "age_only": {
+          "precision_diff_mean": 0.2422,
+          "precision_diff_ci95": [
+            0.039999999999999925,
+            0.44
+          ],
+          "recall_diff_mean": 0.0028835461640759263,
+          "recall_diff_ci95": [
+            0.00047114252061248533,
+            0.005349775588015687
+          ]
+        }
+      }
+    },
+    "100": {
+      "random_uniform": {
+        "selected_n": 100,
+        "expected_long_stay_selected": 27.99306342960048,
+        "expected_precision": 0.2799306342960048,
+        "expected_recall": 0.006669779230307477,
+        "draw_mean_long_stay_selected": 28.0137,
+        "draw_95pct_interval_long_stay": [
+          19,
+          37
+        ],
+        "draw_95pct_interval_precision": [
+          0.19,
+          0.37
+        ],
+        "draw_95pct_interval_recall": [
+          0.0045270431260424114,
+          0.00881582082439838
+        ],
+        "n_draws": 10000,
+        "seed": 42,
+        "tie_rule": "not applicable: uniform sample without replacement",
+        "variation_type": "random-draw variation only (closed-form hypergeometric)"
+      },
+      "compact_calibrated": {
+        "selected_n": 100,
+        "long_stay_selected": 75,
+        "precision": 0.75,
+        "recall": 0.017869907076483203,
+        "cutoff_score": 0.7661290322580645,
+        "rows_tied_at_cutoff": 37,
+        "selected_at_cutoff_tie": 35,
+        "unselected_at_cutoff_tie": 2,
+        "tied_block_long_stay": 29,
+        "tie_sensitivity_long_stay_range": [
+          73,
+          75
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.7383399999999999,
+            "ci95_low": 0.65,
+            "ci95_high": 0.83,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.01758985511672531,
+            "ci95_low": 0.014995099618387289,
+            "ci95_high": 0.020174984908432367,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "compact_raw": {
+        "selected_n": 100,
+        "long_stay_selected": 76,
+        "precision": 0.76,
+        "recall": 0.018108172504169646,
+        "cutoff_score": 0.8348658178044778,
+        "rows_tied_at_cutoff": 1,
+        "selected_at_cutoff_tie": 1,
+        "unselected_at_cutoff_tie": 0,
+        "tied_block_long_stay": 1,
+        "tie_sensitivity_long_stay_range": [
+          76,
+          76
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.7549600000000001,
+            "ci95_low": 0.66,
+            "ci95_high": 0.85,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.017983399117724112,
+            "ci95_low": 0.015521295533650397,
+            "ci95_high": 0.020551054457536036,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "compact_four_attribute_blend": {
+        "selected_n": 100,
+        "long_stay_selected": 75,
+        "precision": 0.75,
+        "recall": 0.017869907076483203,
+        "cutoff_score": 0.9930174466773816,
+        "rows_tied_at_cutoff": 6,
+        "selected_at_cutoff_tie": 5,
+        "unselected_at_cutoff_tie": 1,
+        "tied_block_long_stay": 5,
+        "tie_sensitivity_long_stay_range": [
+          74,
+          75
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "reassigned_from_compact_calibrated": 2,
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.7367400000000001,
+            "ci95_low": 0.64,
+            "ci95_high": 0.83,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.017552804201151993,
+            "ci95_low": 0.014597634591628602,
+            "ci95_high": 0.020222800960213748,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "structured_logistic": {
+        "selected_n": 100,
+        "long_stay_selected": 59,
+        "precision": 0.59,
+        "recall": 0.01405766023350012,
+        "cutoff_score": 0.7624024790909638,
+        "rows_tied_at_cutoff": 1,
+        "selected_at_cutoff_tie": 1,
+        "unselected_at_cutoff_tie": 0,
+        "tied_block_long_stay": 0,
+        "tie_sensitivity_long_stay_range": [
+          59,
+          59
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.5860400000000001,
+            "ci95_low": 0.47,
+            "ci95_high": 0.71,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.01395483288925852,
+            "ci95_low": 0.011198327942274197,
+            "ci95_high": 0.017246054869762047,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "age_only": {
+        "selected_n": 100,
+        "long_stay_selected": 45,
+        "precision": 0.45,
+        "recall": 0.010721944245889922,
+        "cutoff_score": 96.0,
+        "rows_tied_at_cutoff": 46,
+        "selected_at_cutoff_tie": 15,
+        "unselected_at_cutoff_tie": 31,
+        "tied_block_long_stay": 14,
+        "tie_sensitivity_long_stay_range": [
+          39,
+          53
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.44192,
+            "ci95_low": 0.33,
+            "ci95_high": 0.56,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.010523572293008253,
+            "ci95_low": 0.007948476934110492,
+            "ci95_high": 0.013305728360376889,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "all_methods_selected_same_n": true,
+      "note": "Every deterministic method selects exactly k profiles; exact score ties at the cutoff are broken by original CSV row order and reported per method. tie_sensitivity_long_stay_range gives the minimum/maximum long-stay count if a different subset of the tied cutoff block were chosen.",
+      "paired_difference_vs_compact": {
+        "compact_raw": {
+          "precision_diff_mean": -0.01662,
+          "precision_diff_ci95": [
+            -0.09525000000000002,
+            0.06
+          ],
+          "recall_diff_mean": -0.0003935440009988076,
+          "recall_diff_ci95": [
+            -0.002187032759214573,
+            0.0014648785711106837
+          ]
+        },
+        "compact_four_attribute_blend": {
+          "precision_diff_mean": 0.0015999999999999999,
+          "precision_diff_ci95": [
+            -0.030000000000000027,
+            0.040000000000000036
+          ],
+          "recall_diff_mean": 3.705091557331729e-05,
+          "recall_diff_ci95": [
+            -0.0007058397943738753,
+            0.0009616890813188647
+          ]
+        },
+        "structured_logistic": {
+          "precision_diff_mean": 0.15230000000000002,
+          "precision_diff_ci95": [
+            0.0,
+            0.31
+          ],
+          "recall_diff_mean": 0.0036350222274667897,
+          "recall_diff_ci95": [
+            0.0,
+            0.007580237306805432
+          ]
+        },
+        "age_only": {
+          "precision_diff_mean": 0.29641999999999996,
+          "precision_diff_ci95": [
+            0.16000000000000003,
+            0.44
+          ],
+          "recall_diff_mean": 0.007066282823717055,
+          "recall_diff_ci95": [
+            0.003797415480566216,
+            0.01043874929749726
+          ]
+        }
+      }
+    },
+    "300": {
+      "random_uniform": {
+        "selected_n": 300,
+        "expected_long_stay_selected": 83.97919028880143,
+        "expected_precision": 0.2799306342960048,
+        "expected_recall": 0.02000933769092243,
+        "draw_mean_long_stay_selected": 84.024,
+        "draw_95pct_interval_long_stay": [
+          69,
+          99
+        ],
+        "draw_95pct_interval_precision": [
+          0.23,
+          0.33
+        ],
+        "draw_95pct_interval_recall": [
+          0.016440314510364547,
+          0.023588277340957826
+        ],
+        "n_draws": 10000,
+        "seed": 42,
+        "tie_rule": "not applicable: uniform sample without replacement",
+        "variation_type": "random-draw variation only (closed-form hypergeometric)"
+      },
+      "compact_calibrated": {
+        "selected_n": 300,
+        "long_stay_selected": 224,
+        "precision": 0.7466666666666667,
+        "recall": 0.05337145580176316,
+        "cutoff_score": 0.712,
+        "rows_tied_at_cutoff": 43,
+        "selected_at_cutoff_tie": 10,
+        "unselected_at_cutoff_tie": 33,
+        "tied_block_long_stay": 32,
+        "tie_sensitivity_long_stay_range": [
+          217,
+          227
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.7494666666666667,
+            "ci95_low": 0.6966666666666667,
+            "ci95_high": 0.8033333333333333,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.053554357025278006,
+            "ci95_low": 0.04853570922728345,
+            "ci95_high": 0.058399226764814176,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "compact_raw": {
+        "selected_n": 300,
+        "long_stay_selected": 221,
+        "precision": 0.7366666666666667,
+        "recall": 0.05265665951870384,
+        "cutoff_score": 0.7607211431324988,
+        "rows_tied_at_cutoff": 1,
+        "selected_at_cutoff_tie": 1,
+        "unselected_at_cutoff_tie": 0,
+        "tied_block_long_stay": 1,
+        "tie_sensitivity_long_stay_range": [
+          221,
+          221
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.7414466666666667,
+            "ci95_low": 0.6933333333333334,
+            "ci95_high": 0.79175,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.05297777672076467,
+            "ci95_low": 0.0482586922038042,
+            "ci95_high": 0.05764287712904865,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "compact_four_attribute_blend": {
+        "selected_n": 300,
+        "long_stay_selected": 224,
+        "precision": 0.7466666666666667,
+        "recall": 0.05337145580176316,
+        "cutoff_score": 0.9779280114451995,
+        "rows_tied_at_cutoff": 4,
+        "selected_at_cutoff_tie": 2,
+        "unselected_at_cutoff_tie": 2,
+        "tied_block_long_stay": 2,
+        "tie_sensitivity_long_stay_range": [
+          223,
+          225
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "reassigned_from_compact_calibrated": 11,
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.7443933333333334,
+            "ci95_low": 0.6866666666666666,
+            "ci95_high": 0.8,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.05318829034033384,
+            "ci95_low": 0.04819801064111772,
+            "ci95_high": 0.058028827768650766,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "structured_logistic": {
+        "selected_n": 300,
+        "long_stay_selected": 189,
+        "precision": 0.63,
+        "recall": 0.04503216583273767,
+        "cutoff_score": 0.6727666693712115,
+        "rows_tied_at_cutoff": 1,
+        "selected_at_cutoff_tie": 1,
+        "unselected_at_cutoff_tie": 0,
+        "tied_block_long_stay": 0,
+        "tie_sensitivity_long_stay_range": [
+          189,
+          189
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.6340933333333334,
+            "ci95_low": 0.55825,
+            "ci95_high": 0.7050833333333333,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.045291748555119665,
+            "ci95_low": 0.04048638338191001,
+            "ci95_high": 0.051367774566473984,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "age_only": {
+        "selected_n": 300,
+        "long_stay_selected": 102,
+        "precision": 0.34,
+        "recall": 0.024303073624017155,
+        "cutoff_score": 72.0,
+        "rows_tied_at_cutoff": 104,
+        "selected_at_cutoff_tie": 36,
+        "unselected_at_cutoff_tie": 68,
+        "tied_block_long_stay": 33,
+        "tie_sensitivity_long_stay_range": [
+          92,
+          125
+        ],
+        "tie_rule": "descending score, stable mergesort preserving original CSV row order for exact ties",
+        "cluster_bootstrap": {
+          "precision_cluster_bootstrap": {
+            "mean": 0.34862,
+            "ci95_low": 0.2866666666666667,
+            "ci95_high": 0.41,
+            "n_boot": 500,
+            "seed": 42
+          },
+          "recall_cluster_bootstrap": {
+            "mean": 0.024910732078996623,
+            "ci95_low": 0.02022258389225258,
+            "ci95_high": 0.02967212552470474,
+            "n_boot": 500,
+            "seed": 42
+          }
+        }
+      },
+      "all_methods_selected_same_n": true,
+      "note": "Every deterministic method selects exactly k profiles; exact score ties at the cutoff are broken by original CSV row order and reported per method. tie_sensitivity_long_stay_range gives the minimum/maximum long-stay count if a different subset of the tied cutoff block were chosen.",
+      "paired_difference_vs_compact": {
+        "compact_raw": {
+          "precision_diff_mean": 0.00802,
+          "precision_diff_ci95": [
+            -0.01666666666666672,
+            0.036666666666666625
+          ],
+          "recall_diff_mean": 0.0005765803045133446,
+          "recall_diff_ci95": [
+            -0.0012200323896006257,
+            0.002558159698617597
+          ]
+        },
+        "compact_four_attribute_blend": {
+          "precision_diff_mean": 0.005073333333333334,
+          "precision_diff_ci95": [
+            -0.013333333333333308,
+            0.023333333333333428
+          ],
+          "recall_diff_mean": 0.00036606668494417995,
+          "recall_diff_ci95": [
+            -0.0009320507624197274,
+            0.0017706440820029591
+          ]
+        },
+        "structured_logistic": {
+          "precision_diff_mean": 0.11537333333333334,
+          "precision_diff_ci95": [
+            0.03491666666666671,
+            0.19174999999999998
+          ],
+          "recall_diff_mean": 0.008262608470158347,
+          "recall_diff_ci95": [
+            0.0024182076472540523,
+            0.014080643700180672
+          ]
+        },
+        "age_only": {
+          "precision_diff_mean": 0.4008466666666667,
+          "precision_diff_ci95": [
+            0.3233333333333333,
+            0.48
+          ],
+          "recall_diff_mean": 0.028643624946281393,
+          "recall_diff_ci95": [
+            0.022872809827542667,
+            0.034313282569399965
+          ]
+        }
+      }
+    }
+  },
+  "calibration": {
+    "overall": {
+      "raw": {
+        "n": 14993,
+        "base_rate": 0.2799306342960048,
+        "mean_predicted": 0.27646805906690664,
+        "calibration_gap": -0.0034625752290981526,
+        "brier": 0.17061817311742067,
+        "ece_10": 0.022510372610548106,
+        "roc_auc": 0.7478575863968185,
+        "pr_auc": 0.5275147041559693
+      },
+      "calibrated_lofo": {
+        "n": 14993,
+        "base_rate": 0.2799306342960048,
+        "mean_predicted": 0.2802372144038921,
+        "calibration_gap": 0.00030658010788731094,
+        "brier": 0.1701585254850527,
+        "ece_10": 0.0036290144896903597,
+        "roc_auc": 0.7442589530286945,
+        "pr_auc": 0.5196408551448909
+      }
+    },
+    "by_species": {
+      "Cat": {
+        "raw": {
+          "n": 6861,
+          "base_rate": 0.25987465384054803,
+          "mean_predicted": 0.25541399664371206,
+          "calibration_gap": -0.004460657196835971,
+          "brier": 0.1680787389846958,
+          "ece_10": 0.027703313215226132
+        },
+        "calibrated_lofo": {
+          "n": 6861,
+          "base_rate": 0.25987465384054803,
+          "mean_predicted": 0.26158440931163995,
+          "calibration_gap": 0.0017097554710919227,
+          "brier": 0.16719053313846954,
+          "ece_10": 0.010118153847811995
+        },
+        "meets_n_ge_100": true
+      },
+      "Dog": {
+        "raw": {
+          "n": 8132,
+          "base_rate": 0.29685194294146583,
+          "mean_predicted": 0.2942314533469777,
+          "calibration_gap": -0.002620489594488129,
+          "brier": 0.17276070356314438,
+          "ece_10": 0.023714349189711034
+        },
+        "calibrated_lofo": {
+          "n": 8132,
+          "base_rate": 0.29685194294146583,
+          "mean_predicted": 0.29597465854284205,
+          "calibration_gap": -0.0008772843986237788,
+          "brier": 0.17266263216113578,
+          "ece_10": 0.009364481704310399
+        },
+        "meets_n_ge_100": true
+      }
+    },
+    "by_age_band": {
+      "0-2 mo": {
+        "raw": {
+          "n": 5986,
+          "base_rate": 0.1667223521550284,
+          "mean_predicted": 0.16981307157212924,
+          "calibration_gap": 0.0030907194171008456,
+          "brier": 0.12846101871523555,
+          "ece_10": 0.031083291838223302
+        },
+        "calibrated_lofo": {
+          "n": 5986,
+          "base_rate": 0.1667223521550284,
+          "mean_predicted": 0.18463331749079684,
+          "calibration_gap": 0.017910965335768442,
+          "brier": 0.12811472111722846,
+          "ece_10": 0.02079039813891587
+        },
+        "meets_n_ge_100": true
+      },
+      "12-35 mo": {
+        "raw": {
+          "n": 2374,
+          "base_rate": 0.43218197135636055,
+          "mean_predicted": 0.4253237299370654,
+          "calibration_gap": -0.006858241419295141,
+          "brier": 0.21394543353482923,
+          "ece_10": 0.034360891333305804
+        },
+        "calibrated_lofo": {
+          "n": 2374,
+          "base_rate": 0.43218197135636055,
+          "mean_predicted": 0.4107882138093212,
+          "calibration_gap": -0.02139375754703937,
+          "brier": 0.21392067983326493,
+          "ece_10": 0.03073621505470492
+        },
+        "meets_n_ge_100": true
+      },
+      "3-11 mo": {
+        "raw": {
+          "n": 5258,
+          "base_rate": 0.3164701407379232,
+          "mean_predicted": 0.312533992598297,
+          "calibration_gap": -0.003936148139626172,
+          "brier": 0.19421655071116323,
+          "ece_10": 0.030416670340817756
+        },
+        "calibrated_lofo": {
+          "n": 5258,
+          "base_rate": 0.3164701407379232,
+          "mean_predicted": 0.3142981182747733,
+          "calibration_gap": -0.002172022463149903,
+          "brier": 0.1930522430571977,
+          "ece_10": 0.00969328203710334
+        },
+        "meets_n_ge_100": true
+      },
+      "36+ mo": {
+        "raw": {
+          "n": 1375,
+          "base_rate": 0.37018181818181817,
+          "mean_predicted": 0.3458634874232196,
+          "calibration_gap": -0.024318330758598572,
+          "brier": 0.18910074812298708,
+          "ece_10": 0.04076294884931102
+        },
+        "calibrated_lofo": {
+          "n": 1375,
+          "base_rate": 0.37018181818181817,
+          "mean_predicted": 0.3407933029713143,
+          "calibration_gap": -0.02938851521050384,
+          "brier": 0.19009139205145412,
+          "ece_10": 0.03275465527197656
+        },
+        "meets_n_ge_100": true
+      }
+    },
+    "by_health": {
+      "Healthy": {
+        "raw": {
+          "n": 14478,
+          "base_rate": 0.27711009807984527,
+          "mean_predicted": 0.27441563206186464,
+          "calibration_gap": -0.0026944660179806235,
+          "brier": 0.16958583566542038,
+          "ece_10": 0.022103846674949808
+        },
+        "calibrated_lofo": {
+          "n": 14478,
+          "base_rate": 0.27711009807984527,
+          "mean_predicted": 0.27842513173560096,
+          "calibration_gap": 0.001315033655755693,
+          "brier": 0.16915758046381973,
+          "ece_10": 0.0054710244524675865
+        },
+        "meets_n_ge_100": true
+      },
+      "Minor condition": {
+        "raw": {
+          "n": 481,
+          "base_rate": 0.35550935550935553,
+          "mean_predicted": 0.3308419918665751,
+          "calibration_gap": -0.024667363642780438,
+          "brier": 0.19719221310604265,
+          "ece_10": 0.08401780680295136
+        },
+        "calibrated_lofo": {
+          "n": 481,
+          "base_rate": 0.35550935550935553,
+          "mean_predicted": 0.3280365690778898,
+          "calibration_gap": -0.027472786431465723,
+          "brier": 0.1960581170462918,
+          "ece_10": 0.0746215502912268
+        },
+        "meets_n_ge_100": true
+      },
+      "Serious condition": {
+        "raw": {
+          "n": 34,
+          "base_rate": 0.4117647058823529,
+          "mean_predicted": 0.3812085444303426,
+          "calibration_gap": -0.030556161452010344,
+          "brier": 0.23426724357427026
+        },
+        "calibrated_lofo": {
+          "n": 34,
+          "base_rate": 0.4117647058823529,
+          "mean_predicted": 0.3756443695016867,
+          "calibration_gap": -0.036120336380666196,
+          "brier": 0.2299814218513794
+        },
+        "meets_n_ge_100": false
+      }
+    },
+    "by_breed_tier": {
+      "Other breeds": {
+        "raw": {
+          "n": 2489,
+          "base_rate": 0.2282040980313379,
+          "mean_predicted": 0.21499688909643497,
+          "calibration_gap": -0.013207208934902931,
+          "brier": 0.1558355506396197,
+          "ece_10": 0.033902544832493595
+        },
+        "calibrated_lofo": {
+          "n": 2489,
+          "base_rate": 0.2282040980313379,
+          "mean_predicted": 0.22510648324413463,
+          "calibration_gap": -0.0030976147872032733,
+          "brier": 0.15512173581088803,
+          "ece_10": 0.018918094200631813
+        },
+        "meets_n_ge_100": true
+      },
+      "Top-10 breeds": {
+        "raw": {
+          "n": 12504,
+          "base_rate": 0.2902271273192578,
+          "mean_predicted": 0.28870428283981964,
+          "calibration_gap": -0.001522844479438179,
+          "brier": 0.17356074728146786,
+          "ece_10": 0.020932626857748427
+        },
+        "calibrated_lofo": {
+          "n": 12504,
+          "base_rate": 0.2902271273192578,
+          "mean_predicted": 0.29121133387419246,
+          "calibration_gap": 0.0009842065549346413,
+          "brier": 0.1731516932312936,
+          "ece_10": 0.006506952915778242
+        },
+        "meets_n_ge_100": true
+      }
+    },
+    "by_language_heuristic": {
+      "Chinese/CJK (heuristic)": {
+        "raw": {
+          "n": 143,
+          "base_rate": 0.4965034965034965,
+          "mean_predicted": 0.3280413550120907,
+          "calibration_gap": -0.16846214149140581,
+          "brier": 0.23210750918419615
+        },
+        "calibrated_lofo": {
+          "n": 143,
+          "base_rate": 0.4965034965034965,
+          "mean_predicted": 0.32222180610868356,
+          "calibration_gap": -0.17428169039481295,
+          "brier": 0.23452088221995382
+        },
+        "meets_n_ge_100": true
+      },
+      "English/Other (heuristic)": {
+        "raw": {
+          "n": 13770,
+          "base_rate": 0.27748729121278143,
+          "mean_predicted": 0.2761882179869255,
+          "calibration_gap": -0.001299073225855929,
+          "brier": 0.16964484090205526,
+          "ece_10": 0.024026367270520006
+        },
+        "calibrated_lofo": {
+          "n": 13770,
+          "base_rate": 0.27748729121278143,
+          "mean_predicted": 0.27989598611541616,
+          "calibration_gap": 0.0024086949026347337,
+          "brier": 0.16912838104529737,
+          "ece_10": 0.006063023917462292
+        },
+        "meets_n_ge_100": true
+      },
+      "Malay (heuristic)": {
+        "raw": {
+          "n": 1067,
+          "base_rate": 0.28116213683223995,
+          "mean_predicted": 0.27306512893885054,
+          "calibration_gap": -0.008097007893389407,
+          "brier": 0.17453753281419065,
+          "ece_10": 0.032787030406421405
+        },
+        "calibrated_lofo": {
+          "n": 1067,
+          "base_rate": 0.28116213683223995,
+          "mean_predicted": 0.27893511934380605,
+          "calibration_gap": -0.0022270174884339022,
+          "brier": 0.17443112942659653,
+          "ece_10": 0.018373896263615384
+        },
+        "meets_n_ge_100": true
+      },
+      "Missing/empty": {
+        "raw": {
+          "n": 13,
+          "base_rate": 0.38461538461538464,
+          "mean_predicted": 0.28488012043727307,
+          "calibration_gap": -0.09973526417811157,
+          "brier": 0.2035299232389014
+        },
+        "calibrated_lofo": {
+          "n": 13,
+          "base_rate": 0.38461538461538464,
+          "mean_predicted": 0.2867181642222955,
+          "calibration_gap": -0.09789722039308912,
+          "brier": 0.20265110369376976
+        },
+        "meets_n_ge_100": false
+      }
+    },
+    "language_slice_diagnostics": {
+      "Chinese/CJK (heuristic)": {
+        "n_rows": 143,
+        "n_unique_rescuers": 65,
+        "max_rows_per_rescuer_fraction": 0.22377622377622378,
+        "top_rescuer_row_share": 0.22377622377622378,
+        "empty_description_rows": 0,
+        "has_latin_letters_rows": 135,
+        "has_cjk_rows": 143
+      },
+      "English/Other (heuristic)": {
+        "n_rows": 13770,
+        "n_unique_rescuers": 5225,
+        "max_rows_per_rescuer_fraction": 0.03326071169208424,
+        "top_rescuer_row_share": 0.03326071169208424,
+        "empty_description_rows": 0,
+        "has_latin_letters_rows": 13754,
+        "has_cjk_rows": 0
+      },
+      "Malay (heuristic)": {
+        "n_rows": 1067,
+        "n_unique_rescuers": 614,
+        "max_rows_per_rescuer_fraction": 0.038425492033739454,
+        "top_rescuer_row_share": 0.038425492033739454,
+        "empty_description_rows": 0,
+        "has_latin_letters_rows": 1067,
+        "has_cjk_rows": 0
+      },
+      "Missing/empty": {
+        "n_rows": 13,
+        "n_unique_rescuers": 12,
+        "max_rows_per_rescuer_fraction": 0.15384615384615385,
+        "top_rescuer_row_share": 0.15384615384615385,
+        "empty_description_rows": 13,
+        "has_latin_letters_rows": 0,
+        "has_cjk_rows": 0
+      }
+    },
+    "notes": [
+      "Raw columns use untouched raw sigmoid OOF probabilities.",
+      "Calibrated columns use leave-one-fold-out isotonic calibration fitted on the same 5-fold OOF raw scores; upstream training data is shared across folds, so this is not a nested-calibration or untouched-cohort claim.",
+      "A stronger calibration claim would require nested cross-validation or a new untouched cohort; none is claimed here.",
+      "Language labels are a simple heuristic (CJK characters, Malay marker words, otherwise English/Other), not a validated language detector or ethnicity inference; groups with small n should not be over-interpreted (meets_n_ge_100 flag).",
+      "Description text diagnostics use ASCII [a-z]+ tokens, so CJK-only text loses most lexical signals; the CJK-script slice underprediction is reported as a limitation and no automatic correction is applied.",
+      "Structured logistic uses raw listing fields only (no text) on the same grouped folds as a text-free baseline."
+    ]
+  }
+}

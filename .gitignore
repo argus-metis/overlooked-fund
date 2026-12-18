@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.ipynb_checkpoints/
+input/
+*.csv
+*.parquet
+*.zip
+.env*
+/model.json
+/audit.json
